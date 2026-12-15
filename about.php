@@ -6,7 +6,7 @@
 </head>
 <body>
     <h1>Giới thiệu bản thân</h1>
-    <p><strong>Họ và tên:</strong> Trần Linh</p>
+    <p><strong>Họ và tên:</strong> Trần Thị Khánh Linh</p>
     <p><strong>Mã sinh viên:</strong> [225002010]</p>
     <p><strong>Lớp:</strong> [CNTT D2025A]</p>
 
