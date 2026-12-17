@@ -1,5 +1,4 @@
 <?php
-// 1. Mảng 5 sinh viên
 $students = [
     ["name" => "Nguyễn Phương Thu",   "class" => "CNTTA", "A11" => 8,   "A12" => 9,   "A2" => 7],
     ["name" => "Lê Thị Thanh Huyền",  "class" => "CNTTA", "A11" => 6,   "A12" => 9,   "A2" => 8],
@@ -7,8 +6,6 @@ $students = [
     ["name" => "Nguyễn Huy Quý",      "class" => "CNTTB", "A11" => 7.5, "A12" => 8.5, "A2" => 6],
     ["name" => "Lưu Quang Trung",     "class" => "CNTTB", "A11" => 8,   "A12" => 4.8, "A2" => 5]
 ];
-
-// 2. Hàm tính điểm tổng kết
 function tinhdiemtk($A11, $A12, $A2) {
     return ($A11 * 0.3) + ($A12 * 0.3) + ($A2 * 0.4);
 }
@@ -26,7 +23,6 @@ function phanloaidiemtk($diemtk) {
     }
 }
 
-// 4. Xử lý & Validate Form nhập thông tin sinh viên
 $errors = [];
 $ketquanhap = null;
 $name = $class = $A11 = $A12 = $A2 = "";
@@ -88,7 +84,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body>
 
-    <!-- YÊU CẦU 1: IN RA THÔNG TIN 5 SINH VIÊN -->
     <h2>Yêu cầu 1: Danh sách 5 sinh viên</h2>
     <table>
         <thead>
@@ -121,7 +116,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </tbody>
     </table>
 
-    <!-- YÊU CẦU 2: FORM NHẬP THÔNG TIN SINH VIÊN -->
     <h2>Yêu cầu 2: Nhập thông tin sinh viên</h2>
     <div class="box">
         <?php if (!empty($errors)): ?>
