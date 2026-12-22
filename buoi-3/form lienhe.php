@@ -12,7 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $subject  = $_POST['subject'] ?? '';
     $content  = trim($_POST['content'] ?? '');
 
-    // 2. Kiểm tra họ tên và nội dung không rỗng (nội dung 10 - 500 ký tự)
+    // 1. Kiểm tra họ tên và nội dung không rỗng (nội dung 10 - 500 ký tự)
     if (empty($fullname)) {
         $errors['fullname'] = "Vui lòng nhập họ tên.";
     }
@@ -23,61 +23,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $errors['content'] = "Nội dung phải từ 10 đến 500 ký tự.";
     }
 
-    // 3. Kiểm tra email đúng định dạng
+    // 2. Kiểm tra email đúng định dạng
     if (empty($email)) {
         $errors['email'] = "Vui lòng nhập địa chỉ email.";
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors['email'] = "Email không đúng định dạng.";
     }
 
-    // 1. Kiểm tra Upload ảnh đại diện (3 kiểm tra bắt buộc)
-    if (!isset($_FILES['avatar']) || $_FILES['avatar']['error'] == UPLOAD_ERR_NO_FILE) {
-        // Kiểm tra 1: Không được để trống file
-        $errors['avatar'] = "Vui lòng chọn ảnh đại diện.";
-    } else {
-        $file = $_FILES['avatar'];
-        $allowed_ext = ['jpg', 'jpeg', 'png', 'gif'];
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        $max_size = 2 * 1024 * 1024; // 2MB
-
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors['avatar'] = "Lỗi khi tải file lên.";
-        } elseif (!in_array($ext, $allowed_ext)) {
-            // Kiểm tra 2: Đúng định dạng ảnh cho phép
-            $errors['avatar'] = "Chỉ chấp nhận file ảnh JPG, JPEG, PNG hoặc GIF.";
-        } elseif ($file['size'] > $max_size) {
-            // Kiểm tra 3: Dung lượng không vượt quá 2MB
-            $errors['avatar'] = "Dung lượng ảnh tối đa là 2MB.";
-        }
-    }
-
-    // 5. Xử lý lưu ảnh và hiển thị thông báo thành công nếu không có lỗi
+    // 4. Hiển thị thông báo thành công và kết quả nếu không có lỗi
     if (empty($errors)) {
-        // Tự động tạo thư mục uploads nếu chưa có
-        if (!is_dir('uploads')) {
-            mkdir('uploads', 0777, true);
-        }
+        $success_msg = "Gửi liên hệ thành công! Cảm ơn bạn đã phản hồi.";
+        
+        // Lưu dữ liệu vừa gửi để hiển thị lại kết quả
+        $submitted_data = [
+            'fullname' => $fullname,
+            'email'    => $email,
+            'subject'  => $subject,
+            'content'  => $content
+        ];
 
-        $new_filename = 'avatar_' . time() . '.' . $ext;
-        $upload_path = 'uploads/' . $new_filename;
-
-        if (move_uploaded_file($_FILES['avatar']['tmp_name'], $upload_path)) {
-            $success_msg = "Gửi liên hệ thành công! Cảm ơn bạn đã phản hồi.";
-            
-            // Lưu dữ liệu vừa gửi để hiển thị lại kết quả
-            $submitted_data = [
-                'fullname' => $fullname,
-                'email'    => $email,
-                'subject'  => $subject,
-                'content'  => $content,
-                'avatar'   => $upload_path
-            ];
-
-            // Xóa trắng form sau khi gửi thành công
-            $fullname = $email = $subject = $content = "";
-        } else {
-            $errors['avatar'] = "Không thể lưu file vào thư mục uploads.";
-        }
+        // Xóa trắng form sau khi gửi thành công
+        $fullname = $email = $subject = $content = "";
     }
 }
 ?>
@@ -128,7 +94,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         input[type="text"],
         input[type="email"],
-        input[type="file"],
         select,
         textarea {
             width: 100%;
@@ -174,12 +139,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         .result-box p {
             margin: 5px 0;
         }
-        .result-box img {
-            max-width: 100px;
-            margin-top: 6px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-        }
         button {
             width: 100%;
             padding: 12px;
@@ -214,18 +173,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <p><strong>Email:</strong> <?= htmlspecialchars($submitted_data['email']) ?></p>
             <p><strong>Chủ đề:</strong> <?= htmlspecialchars($submitted_data['subject']) ?></p>
             <p><strong>Nội dung:</strong> <?= nl2br(htmlspecialchars($submitted_data['content'])) ?></p>
-            <p><strong>Ảnh đại diện:</strong><br>
-                <img src="<?= htmlspecialchars($submitted_data['avatar']) ?>" alt="Ảnh đại diện">
-            </p>
         </div>
     <?php endif; ?>
 
-    <form action="" method="POST" enctype="multipart/form-data" novalidate>
+    <form action="" method="POST" novalidate>
         
         <!-- Họ tên -->
         <div class="form-group">
             <label for="fullname">Họ tên</label>
-            <!-- 4. Giữ lại dữ liệu đã nhập nếu có lỗi -->
+            <!-- 3. Giữ lại dữ liệu đã nhập nếu có lỗi -->
             <input type="text" id="fullname" name="fullname" placeholder="Nhập họ tên..."
                    value="<?= htmlspecialchars($fullname) ?>"
                    class="<?= isset($errors['fullname']) ? 'input-error' : '' ?>">
@@ -253,16 +209,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <option value="Tư vấn dịch vụ" <?= $subject == 'Tư vấn dịch vụ' ? 'selected' : '' ?>>Tư vấn dịch vụ</option>
                 <option value="Góp ý / Khiếu nại" <?= $subject == 'Góp ý / Khiếu nại' ? 'selected' : '' ?>>Góp ý / Khiếu nại</option>
             </select>
-        </div>
-
-        <!-- Upload ảnh đại diện -->
-        <div class="form-group">
-            <label for="avatar">Ảnh đại diện (JPG, PNG, GIF - Tối đa 2MB)</label>
-            <input type="file" id="avatar" name="avatar" accept=".jpg,.jpeg,.png,.gif"
-                   class="<?= isset($errors['avatar']) ? 'input-error' : '' ?>">
-            <?php if (isset($errors['avatar'])): ?>
-                <span class="error-text"><?= $errors['avatar'] ?></span>
-            <?php endif; ?>
         </div>
 
         <!-- Nội dung -->
