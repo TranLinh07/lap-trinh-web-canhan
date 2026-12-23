@@ -1,6 +1,6 @@
 <?php
 // Khởi tạo các biến lưu trữ dữ liệu, thông báo lỗi và trạng thái
-$mode = $_POST['mode'] ?? 'register'; // Mặc định mở tab Đăng ký (hoặc 'login')
+$mode = $_POST['mode'] ?? 'register';
 $name = '';
 $user = '';
 $pass = '';
@@ -8,14 +8,14 @@ $errors = [];
 $successMsg = '';
 $currentUser = 'quynh@hnmu.edu.vn';
 
-// Hàm chuẩn hóa dữ liệu đầu vào (loại bỏ khoảng trắng thừa, ký tự lạ)
+// Hàm chuẩn hóa dữ liệu đầu vào
 function chuanHoa($data) {
     $data = trim($data);
     $data = stripslashes($data);
     return $data;
 }
 
-// Hàm mã hóa dữ liệu trước khi hiển thị ra HTML để chống tấn công XSS
+// Hàm mã hóa dữ liệu trước khi hiển thị ra HTML để chống XSS
 function e($data) {
     return htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
 }
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mode = $_POST['mode'] ?? 'login';
     $name = chuanHoa($_POST['name'] ?? '');
     $user = chuanHoa($_POST['user'] ?? '');
-    $pass = $_POST['pass'] ?? ''; // Mật khẩu không trim() để giữ nguyên ý định người dùng
+    $pass = $_POST['pass'] ?? '';
 
     // 1. Kiểm tra trường Họ và tên (chỉ kiểm tra khi ở chế độ Đăng ký)
     if ($mode === 'register') {
@@ -43,11 +43,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['user'] = 'Vui lòng nhập Email hoặc Tên đăng nhập.';
     } elseif (mb_strlen($user, 'UTF-8') < 4 || mb_strlen($user, 'UTF-8') > 100) {
         $errors['user'] = 'Email / Tên đăng nhập phải từ 4 đến 100 ký tự.';
-    } elseif (str_contains($user, '@') && !filter_var($user, FILTER_VALIDATE_EMAIL)) {
-        // Nếu có ký tự @ thì bắt buộc phải đúng định dạng Email chuẩn
+    } elseif (strpos($user, '@') !== false && !filter_var($user, FILTER_VALIDATE_EMAIL)) {
         $errors['user'] = 'Định dạng Email không hợp lệ (ví dụ: sinhvien@hnmu.edu.vn).';
-    } elseif (!str_contains($user, '@') && !preg_match('/^[a-zA-Z0-9_.-]+$/', $user)) {
-        // Nếu là tên đăng nhập thường thì chỉ cho phép chữ, số, dấu chấm, gạch dưới/ngang
+    } elseif (strpos($user, '@') === false && !preg_match('/^[a-zA-Z0-9_.-]+$/', $user)) {
         $errors['user'] = 'Tên đăng nhập không được chứa khoảng trắng hoặc ký tự đặc biệt.';
     }
 
@@ -58,14 +56,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['pass'] = 'Mật khẩu phải có độ dài từ 6 đến 32 ký tự.';
     }
 
-    // 4. Nếu không có bất kỳ lỗi nào -> Xử lý thành công
+    // 4. Nếu không có lỗi -> Xử lý thành công
     if (empty($errors)) {
         $actionText = ($mode === 'register') ? 'Đăng ký' : 'Đăng nhập';
         $displayName = ($mode === 'register' && $name !== '') ? "$name ($user)" : $user;
         $successMsg = "$actionText thành công! Xin chào, " . e($displayName);
         $currentUser = $user;
-        
-        // Xóa trắng mật khẩu sau khi thành công
         $pass = '';
     }
 }
@@ -90,7 +86,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background-color: var(--bg); color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Thanh Navbar trên cùng */
         .navbar {
             background-color: var(--navy);
             color: #fff;
@@ -109,10 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .nav-links a.active { background: #fff; color: var(--navy); font-weight: 600; }
         .nav-user { background: var(--navy-light); border: 1px solid #334155; color: #e2e8f0; padding: 6px 14px; border-radius: 20px; font-size: 12.5px; }
 
-        /* Vùng nội dung chính */
         .main-container { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 48px 16px 40px; }
 
-        /* Card Form */
         .card.auth-box {
             background: #fff;
             width: 100%;
@@ -123,7 +116,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border: 1px solid #eef2f6;
         }
 
-        /* Tab Đăng nhập / Đăng ký gạch chân */
         .seg { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
         .seg button {
             flex: 1;
@@ -140,7 +132,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .seg button.active { color: var(--navy); border-bottom-color: var(--navy); }
 
-        /* Tiêu đề & Input */
         .auth-title { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
         .auth-sub { text-align: center; color: var(--muted); font-size: 13.5px; margin-bottom: 22px; }
         
@@ -170,7 +161,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .field input.is-invalid { border-color: var(--danger); background-color: #fef2f2; }
         .error-text { color: var(--danger); font-size: 12.5px; margin-top: 5px; display: block; }
 
-        /* Nút Submit */
         .btn-navy {
             width: 100%;
             padding: 12px;
@@ -189,7 +179,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-    <!-- Thanh điều hướng phía trên -->
     <header class="navbar">
         <div class="nav-brand">
             <span class="brand-logo">Q</span>
@@ -202,37 +191,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a href="#">Kết quả</a>
             <a href="#">Quản lý CRUD</a>
         </nav>
-        <!-- Mã hóa XSS cho tên hiển thị trên thanh điều hướng -->
         <div class="nav-user">Xin chào, <?= e($currentUser) ?></div>
     </header>
 
-    <!-- Vùng hiển thị Form -->
     <main class="main-container">
         <div class="card auth-box">
-            <!-- Nút chuyển tab -->
             <div class="seg">
-                <button type="button" class="<?= $mode === 'login' ? 'active' : '' ?>" onclick="switchMode('login')">Đăng nhập</button>
-                <button type="button" class="<?= $mode === 'register' ? 'active' : '' ?>" onclick="switchMode('register')">Đăng ký</button>
+                <button type="button" id="btnTabLogin" class="<?= $mode === 'login' ? 'active' : '' ?>" onclick="switchMode('login')">Đăng nhập</button>
+                <button type="button" id="btnTabRegister" class="<?= $mode === 'register' ? 'active' : '' ?>" onclick="switchMode('register')">Đăng ký</button>
             </div>
 
             <h2 class="auth-title" id="formTitle"><?= $mode === 'register' ? 'Tạo tài khoản' : 'Chào mừng trở lại' ?></h2>
             <p class="auth-sub">Luyện tập trắc nghiệm theo chủ đề.</p>
 
-            <!-- Thông báo khi submit hợp lệ -->
             <?php if ($successMsg !== ''): ?>
                 <div class="alert-success"><?= $successMsg ?></div>
             <?php endif; ?>
 
-            <!-- Thêm novalidate để trình duyệt không chặn mà nhường cho PHP server kiểm tra -->
             <form method="POST" action="" novalidate>
                 <input type="hidden" name="mode" id="modeInput" value="<?= e($mode) ?>">
 
-                <!-- Trường Họ và tên (hiện khi ở chế độ Đăng ký) -->
                 <div class="field" id="nameField" style="<?= $mode === 'register' ? '' : 'display:none;' ?>">
                     <label for="aName">Họ và tên</label>
-                    <input type="text" id="aName" name="name" 
-                           value="<?= e($name) ?>" 
+                    <input type="text" id="aName" name="name"
+                           value="<?= e($name) ?>"
                            class="<?= isset($errors['name']) ? 'is-invalid' : '' ?>"
                            placeholder="Nguyễn Thị Như Quỳnh">
                     <?php if (isset($errors['name'])): ?>
                         <span class="error-text"><?= e($errors['name']) ?></span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="field">
+                    <label for="aUser">Email / Tên đăng nhập</label>
+                    <input type="text" id="aUser" name="user"
+                           value="<?= e($user) ?>"
+                           class="<?= isset($errors['user']) ? 'is-invalid' : '' ?>"
+                           placeholder="sinhvien@hnmu.edu.vn">
+                    <?php if (isset($errors['user'])): ?>
+                        <span class="error-text"><?= e($errors['user']) ?></span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="field">
+                    <label for="aPass">Mật khẩu</label>
+                    <input type="password" id="aPass" name="pass"
+                           value="<?= e($pass) ?>"
+                           class="<?= isset($errors['pass']) ? 'is-invalid' : '' ?>"
