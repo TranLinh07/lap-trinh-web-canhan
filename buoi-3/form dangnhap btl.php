@@ -15,7 +15,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background-color: var(--bg); color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Thanh Navbar trên cùng */
         .navbar {
             background-color: var(--navy);
             color: #fff;
@@ -75,7 +74,6 @@
             font-size: 12.5px;
         }
 
-        /* Vùng nội dung chính */
         .main-container {
             flex: 1;
             display: flex;
@@ -84,8 +82,6 @@
             padding-top: 48px;
             padding-bottom: 40px;
         }
-
-        /* Card Form */
         .card.auth-box {
             background: #fff;
             width: 100%;
@@ -96,7 +92,6 @@
             border: 1px solid #eef2f6;
         }
 
-        /* Tab Đăng nhập / Đăng ký gạch chân */
         .seg {
             display: flex;
             border-bottom: 1px solid var(--border);
@@ -119,8 +114,6 @@
             color: var(--navy);
             border-bottom-color: var(--navy);
         }
-
-        /* Tiêu đề & Input */
         .auth-title { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
         .auth-sub { text-align: center; color: var(--muted); font-size: 13.5px; margin-bottom: 22px; }
         .field { margin-bottom: 16px; }
@@ -137,7 +130,6 @@
         .field input:focus { border-color: var(--navy); }
         .field input::placeholder { color: #94a3b8; }
 
-        /* Nút Submit */
         .btn-navy {
             width: 100%;
             padding: 12px;
@@ -156,7 +148,6 @@
 </head>
 <body>
 
-    <!-- Thanh điều hướng phía trên -->
     <header class="navbar">
         <div class="nav-brand">
             <span class="brand-logo">Q</span>
@@ -181,7 +172,7 @@
         class AuthForm {
             constructor(app) {
                 this.app = app;
-                this.mode = "register"; // Mặc định mở tab Đăng ký giống ảnh, đổi thành "login" nếu muốn mở Đăng nhập trước
+                this.mode = "register"; 
                 this.el = document.getElementById("view-auth");
             }
 
@@ -210,8 +201,7 @@
                     e.preventDefault();
                     const name = this.el.querySelector("#aName")?.value.trim();
                     const user = this.el.querySelector("#aUser").value.trim();
-                    
-                    // Cập nhật tên hiển thị góc phải trên thanh navbar
+                 
                     document.getElementById("userBadge").textContent = "Xin chào, " + user;
 
                     if (this.app) {
