@@ -1,38 +1,27 @@
 <?php
+require_once __DIR__ . '/UserModel.php';
 
-$dsn = 'mysql:host=127.0.0.1;port=3307;dbname=quizz_btl;charset=utf8mb4';
-try {
-    $pdo = new PDO($dsn, 'root', '', [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-} catch (PDOException $e) {
-    die('Lỗi kết nối CSDL: ' . htmlspecialchars($e->getMessage()));
-}
-
-function e(?string $v): string {
+function e(?string $v): string
+{
     return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
 
+$model = new UserModel();
 $errors = [];
 $msg = '';
 $editUser = ['id' => 0, 'full_name' => '', 'email' => ''];
 
-// 1. XỬ LÝ THÊM / SỬA / XÓA (POST)
+// Xử lý Thêm / Sửa / Xóa bằng POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = $_POST['act'] ?? '';
 
-    // Xóa người dùng
     if ($act === 'delete') {
         $id = (int)($_POST['id'] ?? 0);
         if ($id > 0) {
-            $stmt = $pdo->prepare('DELETE FROM users WHERE id = ?');
-            $stmt->execute([$id]);
+            $model->deleteById($id);
             $msg = "Đã xóa tài khoản #{$id}.";
         }
-    } 
-    // Thêm hoặc Cập nhật người dùng
-    elseif ($act === 'save') {
+    } elseif ($act === 'save') {
         $id = (int)($_POST['id'] ?? 0);
         $name = trim($_POST['full_name'] ?? '');
         $email = strtolower(trim($_POST['email'] ?? ''));
@@ -40,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $editUser = ['id' => $id, 'full_name' => $name, 'email' => $email];
 
-        // Validation đầu vào
         if (mb_strlen($name, 'UTF-8') < 2) {
             $errors[] = 'Họ và tên phải có ít nhất 2 ký tự.';
         }
@@ -50,33 +38,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($id === 0 && strlen($pass) < 6) {
             $errors[] = 'Mật khẩu khi thêm mới phải có ít nhất 6 ký tự.';
         }
-
-        // Kiểm tra trùng email (Prepared Statement)
-        if (empty($errors)) {
-            $chk = $pdo->prepare('SELECT id FROM users WHERE email = ? AND id != ?');
-            $chk->execute([$email, $id]);
-            if ($chk->fetch()) {
-                $errors[] = 'Email này đã tồn tại trong hệ thống.';
-            }
+        if (empty($errors) && $model->emailExists($email, $id)) {
+            $errors[] = 'Email này đã tồn tại trong hệ thống.';
         }
 
         if (empty($errors)) {
             if ($id > 0) {
-                // Cập nhật
-                if ($pass !== '') {
-                    $hash = password_hash($pass, PASSWORD_DEFAULT);
-                    $stmt = $pdo->prepare('UPDATE users SET full_name = ?, email = ?, password_hash = ? WHERE id = ?');
-                    $stmt->execute([$name, $email, $hash, $id]);
-                } else {
-                    $stmt = $pdo->prepare('UPDATE users SET full_name = ?, email = ? WHERE id = ?');
-                    $stmt->execute([$name, $email, $id]);
-                }
+                $model->update($id, $name, $email, $pass);
                 $msg = "Đã cập nhật thông tin tài khoản #{$id}.";
             } else {
-                // Thêm mới
-                $hash = password_hash($pass, PASSWORD_DEFAULT);
-                $stmt = $pdo->prepare('INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)');
-                $stmt->execute([$name, $email, $hash]);
+                $model->create($name, $email, $pass);
                 $msg = 'Đã thêm tài khoản mới thành công.';
             }
             $editUser = ['id' => 0, 'full_name' => '', 'email' => ''];
@@ -84,27 +55,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// 2. LẤY DỮ LIỆU ĐỂ SỬA (GET ?edit=id)
+// Lấy thông tin khi bấm nút Sửa
 $editId = (int)($_GET['edit'] ?? 0);
 if ($editId > 0 && empty($errors)) {
-    $stmt = $pdo->prepare('SELECT id, full_name, email FROM users WHERE id = ?');
-    $stmt->execute([$editId]);
-    if ($row = $stmt->fetch()) {
-        $editUser = $row;
+    $found = $model->findById($editId);
+    if ($found) {
+        $editUser = $found;
     }
 }
 
-// 3. TÌM KIẾM & HIỂN THỊ DANH SÁCH (GET ?q=...)
+// Tìm kiếm & lấy danh sách
 $q = trim($_GET['q'] ?? '');
-if ($q !== '') {
-    $stmt = $pdo->prepare('SELECT id, full_name, email, created_at FROM users WHERE full_name LIKE ? OR email LIKE ? ORDER BY id DESC');
-    $like = "%{$q}%";
-    $stmt->execute([$like, $like]);
-} else {
-    $stmt = $pdo->prepare('SELECT id, full_name, email, created_at FROM users ORDER BY id DESC');
-    $stmt->execute();
-}
-$users = $stmt->fetchAll();
+$users = $model->getAll($q);
 ?>
 <!DOCTYPE html>
 <html lang="vi">
